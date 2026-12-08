@@ -6,4 +6,4 @@ __pycache__/
 
 data/raw/*.csv
 data/silver/*.csv
-data/gold/*.csv
+data/gold/*.csv!data/raw/.gitkeep

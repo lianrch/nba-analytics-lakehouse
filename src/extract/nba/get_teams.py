@@ -1,12 +1,21 @@
-from nba_api.stats.static import teams
 import pandas as pd
+from nba_api.stats.static import teams
 
-nba_teams = teams.get_teams()
+from src.utils.paths import raw_path
 
-df = pd.DataFrame(nba_teams)
+OUTPUT_FILE = "nba_teams.csv"
 
-print(df.head())
 
-df.to_csv("data/raw/nba_teams.csv", 
-          index=False
-)
+def extract_teams() -> pd.DataFrame:
+    return pd.DataFrame(teams.get_teams())
+
+
+def main():
+    df = extract_teams()
+    output = raw_path(OUTPUT_FILE)
+    df.to_csv(output, index=False)
+    print(f"{len(df)} times salvos em {output}")
+
+
+if __name__ == "__main__":
+    main()

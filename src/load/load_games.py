@@ -1,19 +1,24 @@
 import pandas as pd
-from src.database.connection import engine
 
-print('Lendo arquivo...')
+from src.database.connection import get_engine
+from src.utils.paths import raw_path
 
-df = pd.read_csv("data/raw/nba_games.csv")
+INPUT_FILE = "nba_games.csv"
+TABLE_NAME = "bronze_games"
 
-print(f"Registros encontrados: {len(df)}")
 
-df.colums = df.columns.str.lower()
+def load_games(engine) -> int:
+    df = pd.read_csv(raw_path(INPUT_FILE), dtype={"GAME_ID": str, "SEASON_ID": str})
+    print(f"Registros encontrados: {len(df)}")
+    df.columns = df.columns.str.lower()
+    df.to_sql(TABLE_NAME, engine, if_exists="replace", index=False)
+    return len(df)
 
-df.to_sql(
-    "bronze_games",
-    engine,
-    if_exists="replace",
-    index=False
-)
 
-print("Tabela bronze_games criada com sucesso!")
+def main():
+    rows = load_games(get_engine())
+    print(f"{rows} registros carregados em {TABLE_NAME}!")
+
+
+if __name__ == "__main__":
+    main()
